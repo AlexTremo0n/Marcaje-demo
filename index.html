@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Marcaje - Cronometraje IoT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy-dark: #0a1628;
+            --navy: #1e3a5f;
+            --navy-light: #2d5a87;
+            --cyan: #4fc3f7;
+            --cyan-glow: rgba(79, 195, 247, 0.3);
+            --green: #4caf50;
+            --green-dark: #2e7d32;
+            --orange: #ff9800;
+            --red: #f44336;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* ==================== NAVBAR ==================== */
+        .navbar {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 0;
+        }
+
+        .navbar-brand .icon {
+            font-size: 32px;
+        }
+
+        .navbar-brand h1 {
+            color: white;
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .navbar-brand span {
+            color: #a8d4f0;
+            font-size: 11px;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        .navbar-nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 400;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-btn.active {
+            background: rgba(255,255,255,0.2);
+            font-weight: 600;
+            border-bottom-color: var(--cyan);
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* ==================== LOGIN PAGE ==================== */
+        .login-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 50%, var(--navy-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 24px;
+            padding: 48px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .login-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--cyan) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+        }
+
+        .login-header h2 {
+            margin: 0 0 8px;
+            color: var(--navy);
+            font-size: 28px;
+        }
+
+        .login-header p {
+            margin: 0;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 58, 95, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f57c00 0%, var(--orange) 100%);
+            color: white;
+        }
+
+        .login-hint {
+            margin-top: 24px;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+        }
+
+        /* ==================== PAGE CONTAINER ==================== */
+        .page-container {
+            padding: 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            color: var(--navy);
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+
+        /* ==================== CARDS ==================== */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--navy);
+        }
+
+        /* ==================== GRID LAYOUTS ==================== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .grid-sidebar {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 32px;
+        }
+
+        /* ==================== REGISTRO PAGE ==================== */
+        .deportista-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .deportista-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .deportista-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--navy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .deportista-info {
+            flex: 1;
+        }
+
+        .deportista-name {
+            font-weight: 600;
+        }
+
+        .deportista-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* ==================== COMPETENCIA PAGE ==================== */
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 8px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            border-color: #1976d2;
+            background: #f5f5f5;
+        }
+
+        .option-btn.selected {
+            border-color: #1976d2;
+            background: #e3f2fd;
+        }
+
+        .option-btn .title {
+            font-weight: 600;
+        }
+
+        .option-btn .subtitle {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .count-badge {
+            float: right;
+            background: #e8f5e9;
+            color: var(--green-dark);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        /* ==================== DASHBOARD PAGE ==================== */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .timer-display {
+            background: #f5f5f5;
+            color: #333;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-family: 'Orbitron', monospace;
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .timer-display.running {
+            background: var(--navy);
+            color: white;
+            animation: timerPulse 1s infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(79, 195, 247, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(79, 195, 247, 0.6); }
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: var(--green-dark);
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .asignar-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .asignar-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .asignar-item {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .asignar-item.assigning {
+            animation: assignGlow 0.5s ease;
+            border: 2px solid var(--cyan);
+        }
+
+        @keyframes assignGlow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .asignar-select {
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #1976d2;
+        }
+
+        .carriles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .carril-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 3px solid #e0e0e0;
+            text-align: center;
+            cursor: default;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .carril-card.occupied {
+            border-color: #1976d2;
+        }
+
+        .carril-card.racing {
+            border-color: var(--green);
+            cursor: pointer;
+        }
+
+        .carril-card.racing:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.3);
+        }
+
+        .carril-card.finished {
+            border-color: var(--green);
+            background: #f1f8e9;
+        }
+
+        .carril-number {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #9e9e9e;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .carril-card.occupied .carril-number,
+        .carril-card.racing .carril-number {
+            background: #1976d2;
+        }
+
+        .carril-card.finished .carril-number {
+            background: var(--green);
+        }
+
+        .carril-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .carril-athlete {
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 16px 0;
+        }
+
+        .carril-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--navy), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .carril-card.finished .carril-avatar {
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+        }
+
+        .carril-time {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .carril-card.finished .carril-time {
+            background: #e8f5e9;
+            color: var(--green-dark);
+        }
+
+        .carril-hint {
+            margin-top: 8px;
+            padding: 8px;
+            background: #fff3e0;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #e65100;
+        }
+
+        .position-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 24px;
+        }
+
+        .race-indicator {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            animation: indicatorPulse 1s infinite;
+        }
+
+        @keyframes indicatorPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* ==================== RESULTADOS PAGE ==================== */
+        .competencia-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 8px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .competencia-btn:hover {
+            border-color: #1976d2;
+        }
+
+        .competencia-btn.selected {
+            border-color: #1976d2;
+            background: #e3f2fd;
+        }
+
+        .podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .podium-place {
+            text-align: center;
+        }
+
+        .podium-place.first { order: 2; }
+        .podium-place.second { order: 1; }
+        .podium-place.third { order: 3; }
+
+        .podium-medal {
+            font-size: 36px;
+        }
+
+        .podium-place.first .podium-medal {
+            font-size: 48px;
+        }
+
+        .podium-stand {
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            min-width: 100px;
+            color: white;
+        }
+
+        .podium-place.first .podium-stand {
+            background: var(--gold);
+            color: #333;
+            height: 90px;
+            padding: 24px;
+            min-width: 110px;
+        }
+
+        .podium-place.second .podium-stand {
+            background: var(--silver);
+            height: 70px;
+        }
+
+        .podium-place.third .podium-stand {
+            background: var(--bronze);
+            height: 50px;
+        }
+
+        .podium-name {
+            font-weight: 700;
+        }
+
+        .podium-time {
+            font-family: 'Orbitron', monospace;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 16px 12px;
+            text-align: left;
+        }
+
+        .results-table th {
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .results-table td {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .results-table .time-col {
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        /* ==================== RANKINGS PAGE ==================== */
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            border-color: #1976d2;
+        }
+
+        .tab-btn.active {
+            border-color: #1976d2;
+            background: #e3f2fd;
+        }
+
+        .tab-btn .title {
+            font-weight: 600;
+        }
+
+        .tab-btn .desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .filter-bar label {
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .filter-bar select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            min-width: 200px;
+        }
+
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .ranking-table th,
+        .ranking-table td {
+            padding: 12px;
+        }
+
+        .ranking-table th {
+            color: #666;
+            text-align: left;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .ranking-table td {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ranking-table tr.top3 {
+            background: #fffde7;
+        }
+
+        .categoria-badge {
+            background: #e8f5e9;
+            color: var(--green-dark);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .puntos-badge {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .scoring-legend {
+            margin-top: 24px;
+            background: #f5f5f5;
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .scoring-legend h4 {
+            margin: 0 0 12px;
+            color: #666;
+        }
+
+        .scoring-items {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* ==================== RESULTS MODAL ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(20px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            animation: modalPop 0.5s ease;
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .modal-subtitle {
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .modal-podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .modal-podium-place {
+            text-align: center;
+        }
+
+        .modal-podium-place.first { order: 2; }
+        .modal-podium-place.second { order: 1; }
+        .modal-podium-place.third { order: 3; }
+
+        .modal-podium-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            margin: 0 auto 8px;
+            color: white;
+        }
+
+        .modal-podium-place.first .modal-podium-avatar {
+            width: 80px;
+            height: 80px;
+            font-size: 24px;
+            background: linear-gradient(135deg, var(--gold), #ffa000);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .modal-podium-place.second .modal-podium-avatar {
+            background: linear-gradient(135deg, var(--silver), #e0e0e0);
+            color: #333;
+        }
+
+        .modal-podium-place.third .modal-podium-avatar {
+            background: linear-gradient(135deg, var(--bronze), #a0522d);
+        }
+
+        .modal-podium-medal {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .modal-podium-place.first .modal-podium-medal {
+            font-size: 48px;
+        }
+
+        .modal-podium-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .modal-podium-time {
+            font-family: 'Orbitron', monospace;
+            color: var(--navy);
+        }
+
+        .modal-podium-place.first .modal-podium-time {
+            font-size: 18px;
+            color: var(--gold);
+        }
+
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .modal-table th {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .modal-table .time-col {
+            font-family: 'Orbitron', monospace;
+            color: var(--navy);
+        }
+
+        /* ==================== EMPTY STATE ==================== */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1200px) {
+            .grid-sidebar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar-nav {
+                display: none;
+            }
+
+            .carriles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app"></div>
+
+    <!-- Results Modal -->
+    <div class="modal-overlay" id="results-modal">
+        <div class="modal-content">
+            <div class="modal-title">🏆 CARRERA FINALIZADA</div>
+            <div class="modal-subtitle" id="modal-subtitle">100m Libre - Juvenil</div>
+            
+            <div class="modal-podium" id="modal-podium"></div>
+            
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Deportista</th>
+                        <th>Club</th>
+                        <th>Carril</th>
+                        <th class="time-col">Tiempo</th>
+                    </tr>
+                </thead>
+                <tbody id="modal-results-body"></tbody>
+            </table>
+            
+            <button class="btn btn-primary" onclick="closeModalAndContinue()">
+                Ver Resultados →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATOS DE PRUEBA ====================
+        const DATOS = {
+            clubes: [
+                { id: 1, nombre: 'Club Acuático Santiago' },
+                { id: 2, nombre: 'Nadadores del Norte' },
+                { id: 3, nombre: 'Delfines Azules' },
+                { id: 4, nombre: 'Tiburones Racing' }
+            ],
+            categorias: [
+                { id: 1, nombre: 'Infantil', edad_min: 8, edad_max: 11 },
+                { id: 2, nombre: 'Juvenil', edad_min: 12, edad_max: 17 },
+                { id: 3, nombre: 'Senior', edad_min: 18, edad_max: 35 },
+                { id: 4, nombre: 'Master', edad_min: 36, edad_max: 99 }
+            ],
+            pruebas: [
+                { id: 1, nombre: '50m Libre', distancia_metros: 50, num_carriles: 8 },
+                { id: 2, nombre: '100m Libre', distancia_metros: 100, num_carriles: 8 },
+                { id: 3, nombre: '200m Libre', distancia_metros: 200, num_carriles: 8 },
+                { id: 4, nombre: '100m Espalda', distancia_metros: 100, num_carriles: 8 },
+                { id: 5, nombre: '100m Pecho', distancia_metros: 100, num_carriles: 8 },
+                { id: 6, nombre: '100m Mariposa', distancia_metros: 100, num_carriles: 8 }
+            ],
+            deportistas: [
+                // Juvenil - Solo 2 participantes
+                { id: 1, nombre: 'Carlos', apellido: 'González', club: 'Club Acuático Santiago', categoria: 'Juvenil' },
+                { id: 2, nombre: 'María', apellido: 'Rodríguez', club: 'Nadadores del Norte', categoria: 'Juvenil' },
+                // Senior
+                { id: 3, nombre: 'Andrés', apellido: 'Torres', club: 'Tiburones Racing', categoria: 'Senior' },
+                { id: 4, nombre: 'Camila', apellido: 'Vargas', club: 'Tiburones Racing', categoria: 'Senior' },
+                { id: 5, nombre: 'Felipe', apellido: 'Muñoz', club: 'Club Acuático Santiago', categoria: 'Senior' },
+                { id: 6, nombre: 'Daniela', apellido: 'Soto', club: 'Delfines Azules', categoria: 'Senior' },
+                // Infantil
+                { id: 7, nombre: 'Valentina', apellido: 'Díaz', club: 'Nadadores del Norte', categoria: 'Infantil' },
+                { id: 8, nombre: 'Matías', apellido: 'Pérez', club: 'Club Acuático Santiago', categoria: 'Infantil' },
+                { id: 9, nombre: 'Sofía', apellido: 'Herrera', club: 'Delfines Azules', categoria: 'Infantil' },
+                // Master
+                { id: 10, nombre: 'Roberto', apellido: 'Fuentes', club: 'Tiburones Racing', categoria: 'Master' },
+                { id: 11, nombre: 'Patricia', apellido: 'Molina', club: 'Nadadores del Norte', categoria: 'Master' }
+            ],
+            historialResultados: []
+        };
+
+        // ==================== ESTADO GLOBAL ====================
+        let state = {
+            currentPage: 'login',
+            user: null,
+            pruebaSeleccionada: null,
+            categoriaSeleccionada: null,
+            carreraActual: null,
+            tiempoInicio: null,
+            timerInterval: null,
+            timer: 0,
+            iniciada: false,
+            mensaje: null,
+            autoMode: false
+        };
+
+        // ==================== CONFIGURACIÓN AUTOMÁTICA ====================
+        const CONFIG = {
+            firstAssignDelay: 4000, // 4 segundos para el primer carril
+            assignInterval: 4000, // 4 segundos entre asignaciones
+            raceStartDelay: 2000, // 2 segundos después del último carril para iniciar
+            firstFinishTime: 6000, // 6 segundos para el primer nadador
+            finishInterval: 4000 // 4 segundos entre llegadas
+        };
+
+        // ==================== UTILIDADES ====================
+        function formatTime(ms) {
+            if (!ms && ms !== 0) return '--:--.--';
+            const m = Math.floor(ms / 60000);
+            const s = Math.floor((ms % 60000) / 1000);
+            const cs = Math.floor((ms % 1000) / 10);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+        }
+
+        function getInitials(nombre, apellido) {
+            return (nombre?.[0] || '') + (apellido?.[0] || '');
+        }
+
+        function getMedal(pos) {
+            if (pos === 1) return '🥇';
+            if (pos === 2) return '🥈';
+            if (pos === 3) return '🥉';
+            return pos;
+        }
+
+        // ==================== RENDERIZADO ====================
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (state.currentPage === 'login') {
+                app.innerHTML = renderLogin();
+            } else {
+                app.innerHTML = `
+                    ${renderNavbar()}
+                    ${renderCurrentPage()}
+                `;
+            }
+            
+            attachEventListeners();
+        }
+
+        function renderNavbar() {
+            const navItems = [
+                { id: 'registro', label: 'Registro', icon: '📝' },
+                { id: 'competencia', label: 'Competencia', icon: '🏊' },
+                { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+                { id: 'resultados', label: 'Resultados', icon: '🏆' },
+                { id: 'rankings', label: 'Rankings', icon: '📈' }
+            ];
+
+            return `
+                <nav class="navbar">
+                    <div class="navbar-content">
+                        <div class="navbar-brand">
+                            <span class="icon">🏊</span>
+                            <div>
+                                <h1>SISTEMA DE MARCAJE</h1>
+                                <span>Cronometraje IoT</span>
+                            </div>
+                        </div>
+                        
+                        <div class="navbar-nav">
+                            ${navItems.map(item => `
+                                <button class="nav-btn ${state.currentPage === item.id ? 'active' : ''}" 
+                                        onclick="navigateTo('${item.id}')">
+                                    <span>${item.icon}</span>
+                                    ${item.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="user-badge">
+                            <span>👤</span>
+                            <span>${state.user || 'Usuario'}</span>
+                        </div>
+                    </div>
+                </nav>
+            `;
+        }
+
+        function renderCurrentPage() {
+            switch (state.currentPage) {
+                case 'registro': return renderRegistro();
+                case 'competencia': return renderCompetencia();
+                case 'dashboard': return renderDashboard();
+                case 'resultados': return renderResultados();
+                case 'rankings': return renderRankings();
+                default: return renderCompetencia();
+            }
+        }
+
+        function renderLogin() {
+            return `
+                <div class="login-page">
+                    <div class="login-card">
+                        <div class="login-header">
+                            <div class="login-icon">🏊</div>
+                            <h2>Bienvenido</h2>
+                            <p>Sistema de Marcaje Deportivo</p>
+                        </div>
+                        
+                        <form onsubmit="handleLogin(event)">
+                            <div class="form-group">
+                                <label>Usuario</label>
+                                <input type="text" class="form-control" id="username" value="admin">
+                            </div>
+                            <div class="form-group">
+                                <label>Contraseña</label>
+                                <input type="password" class="form-control" id="password" value="admin123">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Ingresar</button>
+                        </form>
+                        
+                        <div class="login-hint">
+                            Usuario: admin | Contraseña: admin123
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRegistro() {
+            return `
+                <div class="page-container">
+                    <h2 class="page-title">📝 Registro de Deportistas</h2>
+                    
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="card-title">Nuevo Deportista</h3>
+                            <form onsubmit="handleRegistro(event)">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                                    <input class="form-control" placeholder="Nombre" id="reg-nombre" required>
+                                    <input class="form-control" placeholder="Apellido" id="reg-apellido" required>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                                    <input class="form-control" placeholder="RUT" id="reg-rut" required>
+                                    <input class="form-control" type="number" placeholder="Edad" id="reg-edad" required>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                                    <select class="form-control" id="reg-categoria" required>
+                                        <option value="">Categoría...</option>
+                                        ${DATOS.categorias.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('')}
+                                    </select>
+                                    <select class="form-control" id="reg-club" required>
+                                        <option value="">Club...</option>
+                                        ${DATOS.clubes.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Registrar Deportista</button>
+                            </form>
+                        </div>
+                        
+                        <div class="card">
+                            <h3 class="card-title">Deportistas (${DATOS.deportistas.length})</h3>
+                            <div class="deportista-list">
+                                ${DATOS.deportistas.map(d => `
+                                    <div class="deportista-item">
+                                        <div class="deportista-avatar">${getInitials(d.nombre, d.apellido)}</div>
+                                        <div class="deportista-info">
+                                            <div class="deportista-name">${d.nombre} ${d.apellido}</div>
+                                            <div class="deportista-meta">${d.categoria} • ${d.club}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCompetencia() {
+            const getDeportistasCount = (catNombre) => {
+                return DATOS.deportistas.filter(d => d.categoria === catNombre).length;
+            };
+
+            return `
+                <div class="page-container" style="max-width: 900px;">
+                    <h2 class="page-title">🏊 Nueva Competencia</h2>
+                    
+                    <div class="card">
+                        <div class="grid-2" style="margin-bottom: 32px;">
+                            <div>
+                                <h3 class="card-title">Prueba</h3>
+                                ${DATOS.pruebas.map(p => `
+                                    <button class="option-btn ${state.pruebaSeleccionada?.id === p.id ? 'selected' : ''}"
+                                            onclick="selectPrueba(${p.id})">
+                                        <div class="title">${p.nombre}</div>
+                                        <div class="subtitle">${p.num_carriles} carriles • ${p.distancia_metros}m</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div>
+                                <h3 class="card-title">Categoría</h3>
+                                ${DATOS.categorias.map(c => `
+                                    <button class="option-btn ${state.categoriaSeleccionada?.id === c.id ? 'selected' : ''}"
+                                            onclick="selectCategoria(${c.id})">
+                                        <span class="title">${c.nombre}</span>
+                                        <span class="count-badge">${getDeportistasCount(c.nombre)}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" 
+                                onclick="iniciarCompetencia()"
+                                ${!state.pruebaSeleccionada || !state.categoriaSeleccionada ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                            Continuar →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            if (!state.carreraActual) {
+                return `
+                    <div class="page-container">
+                        <div class="empty-state">
+                            <span class="icon">🏊</span>
+                            <h2>No hay carrera activa</h2>
+                            <p>Ve a Competencia para crear una</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const { prueba, categoria, participaciones = [], deportistasDisponibles = [] } = state.carreraActual;
+            const numCarriles = prueba?.num_carriles || 8;
+            const todosTerminaron = participaciones.length > 0 && participaciones.every(p => p.tiempo !== null);
+            const sinAsignar = deportistasDisponibles.filter(d => !participaciones.some(p => p.deportista.id === d.id));
+
+            return `
+                <div class="page-container">
+                    <div class="dashboard-header">
+                        <div>
+                            <h2 class="page-title" style="margin-bottom: 0;">📊 ${prueba?.nombre}</h2>
+                            <p style="color: #666; margin: 0;">Categoría ${categoria}</p>
+                        </div>
+                        <div class="timer-display ${state.iniciada ? 'running' : ''}" id="timer-display">
+                            ${formatTime(state.timer)}
+                        </div>
+                    </div>
+                    
+                    ${state.mensaje ? `
+                        <div class="alert alert-${state.mensaje.type}">
+                            <span>${state.mensaje.text}</span>
+                            <button class="alert-close" onclick="clearMensaje()">✕</button>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="action-buttons">
+                        ${!state.iniciada && participaciones.length > 0 ? `
+                            <button class="btn btn-success" onclick="iniciarCarrera()">
+                                🔔 INICIAR CARRERA
+                            </button>
+                        ` : ''}
+                        ${state.iniciada && todosTerminaron ? `
+                            <button class="btn btn-warning" onclick="finalizarCarrera()">
+                                🏆 Finalizar Carrera
+                            </button>
+                        ` : ''}
+                    </div>
+                    
+                    ${!state.iniciada && sinAsignar.length > 0 ? `
+                        <div class="asignar-section">
+                            <h3 class="card-title">Asignar deportistas</h3>
+                            <div class="asignar-list">
+                                ${sinAsignar.map(d => `
+                                    <div class="asignar-item" id="asignar-${d.id}">
+                                        <span style="font-weight: 600;">${d.nombre} ${d.apellido}</span>
+                                        <select class="asignar-select" onchange="asignarDeportista(${d.id}, this.value)">
+                                            <option value="">Carril...</option>
+                                            ${Array.from({ length: numCarriles }, (_, i) => i + 1)
+                                                .filter(c => !participaciones.some(p => p.carril === c))
+                                                .map(c => `<option value="${c}">${c}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="carriles-grid">
+                        ${Array.from({ length: numCarriles }, (_, i) => i + 1).map(carril => {
+                            const p = participaciones.find(x => x.carril === carril);
+                            const done = p?.tiempo !== null && p?.tiempo !== undefined;
+                            const position = done ? state.carreraActual.resultados?.findIndex(r => r.carril === carril) + 1 : null;
+                            
+                            let className = 'carril-card';
+                            if (done) className += ' finished';
+                            else if (state.iniciada && p) className += ' racing';
+                            else if (p) className += ' occupied';
+                            
+                            return `
+                                <div class="${className}" 
+                                     ${state.iniciada && p && !done ? `onclick="registrarLlegada(${carril})"` : ''}>
+                                    ${done && position ? `<div class="position-badge">${getMedal(position)}</div>` : ''}
+                                    <div class="carril-number">${carril}</div>
+                                    <div class="carril-label">CARRIL ${carril}</div>
+                                    <div class="carril-athlete">
+                                        ${p ? `
+                                            <div class="carril-avatar">${done ? '✓' : getInitials(p.deportista.nombre, p.deportista.apellido)}</div>
+                                            <div style="font-weight: 600;">${p.deportista.nombre} ${p.deportista.apellido}</div>
+                                            <div style="font-size: 12px; color: #666;">${p.deportista.club}</div>
+                                        ` : `
+                                            <div style="color: #999; font-size: 32px;">👤</div>
+                                            <div style="color: #999;">Vacío</div>
+                                        `}
+                                    </div>
+                                    <div class="carril-time">${formatTime(p?.tiempo)}</div>
+                                    ${state.iniciada && p && !done ? '<div class="carril-hint">👆 Click para registrar</div>' : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    ${state.iniciada ? `
+                        <div class="race-indicator">
+                            <span style="font-size: 24px;">🔔</span>
+                            <span style="font-weight: 600;">Carrera en curso</span>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderResultados() {
+            const historial = DATOS.historialResultados;
+            
+            return `
+                <div class="page-container">
+                    <h2 class="page-title">🏆 Resultados</h2>
+                    
+                    <div class="grid-sidebar">
+                        <div class="card">
+                            <h3 class="card-title">Competencias</h3>
+                            ${historial.length === 0 ? `
+                                <div class="empty-state" style="padding: 40px;">
+                                    <span class="icon">📋</span>
+                                    <p>Sin resultados</p>
+                                </div>
+                            ` : historial.map(c => `
+                                <button class="competencia-btn ${state.resultadoSeleccionado?.id === c.id ? 'selected' : ''}"
+                                        onclick="selectResultado(${c.id})">
+                                    <div style="font-weight: 600;">${c.prueba}</div>
+                                    <div style="font-size: 13px; color: #666;">${c.categoria} • ${c.fecha}</div>
+                                </button>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="card">
+                            ${state.resultadoSeleccionado ? renderResultadoDetalle(state.resultadoSeleccionado) : `
+                                <div class="empty-state">
+                                    <span class="icon">👈</span>
+                                    <p>Seleccione una competencia</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResultadoDetalle(resultado) {
+            return `
+                <h3 class="card-title">${resultado.prueba} - ${resultado.categoria}</h3>
+                
+                <div class="podium">
+                    ${resultado.resultados[1] ? `
+                        <div class="podium-place second">
+                            <div class="podium-medal">🥈</div>
+                            <div class="podium-stand">
+                                <div class="podium-name">${resultado.resultados[1].deportista.nombre}</div>
+                                <div class="podium-time">${formatTime(resultado.resultados[1].tiempo)}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${resultado.resultados[0] ? `
+                        <div class="podium-place first">
+                            <div class="podium-medal">🥇</div>
+                            <div class="podium-stand">
+                                <div class="podium-name">${resultado.resultados[0].deportista.nombre}</div>
+                                <div class="podium-time">${formatTime(resultado.resultados[0].tiempo)}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${resultado.resultados[2] ? `
+                        <div class="podium-place third">
+                            <div class="podium-medal">🥉</div>
+                            <div class="podium-stand">
+                                <div class="podium-name">${resultado.resultados[2].deportista.nombre}</div>
+                                <div class="podium-time">${formatTime(resultado.resultados[2].tiempo)}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+                
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th>Deportista</th>
+                            <th style="text-align: center;">Carril</th>
+                            <th style="text-align: right;">Tiempo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${resultado.resultados.map(r => `
+                            <tr>
+                                <td>${getMedal(r.posicion)}</td>
+                                <td style="font-weight: 600;">${r.deportista.nombre} ${r.deportista.apellido}</td>
+                                <td style="text-align: center;">${r.carril}</td>
+                                <td class="time-col" style="color: ${r.posicion === 1 ? 'var(--green-dark)' : '#333'};">
+                                    ${formatTime(r.tiempo)}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function renderRankings() {
+            const rankingGeneral = DATOS.deportistas.slice(0, 8).map((d, i) => ({
+                ...d,
+                posicion: i + 1,
+                primer_lugar: Math.floor(Math.random() * 3),
+                segundo_lugar: Math.floor(Math.random() * 3),
+                tercer_lugar: Math.floor(Math.random() * 3),
+                puntos_totales: 50 - (i * 5) + Math.floor(Math.random() * 10)
+            })).sort((a, b) => b.puntos_totales - a.puntos_totales);
+
+            return `
+                <div class="page-container">
+                    <h2 class="page-title">📈 Rankings</h2>
+                    
+                    <div class="tab-buttons">
+                        <button class="tab-btn active">
+                            <div class="title">🏅 General</div>
+                            <div class="desc">Todos los deportistas</div>
+                        </button>
+                        <button class="tab-btn">
+                            <div class="title">👥 Por Categoría</div>
+                            <div class="desc">Senior, Juvenil, etc.</div>
+                        </button>
+                        <button class="tab-btn">
+                            <div class="title">🏊 Por Prueba</div>
+                            <div class="desc">Mejores tiempos</div>
+                        </button>
+                        <button class="tab-btn">
+                            <div class="title">🏢 Clubes</div>
+                            <div class="desc">Ranking de clubes</div>
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <table class="ranking-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">Pos</th>
+                                    <th>Deportista</th>
+                                    <th>Club</th>
+                                    <th style="text-align: center;">Categoría</th>
+                                    <th style="text-align: center;">🥇</th>
+                                    <th style="text-align: center;">🥈</th>
+                                    <th style="text-align: center;">🥉</th>
+                                    <th style="text-align: center;">Puntos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rankingGeneral.map((r, i) => `
+                                    <tr class="${i < 3 ? 'top3' : ''}">
+                                        <td style="text-align: center; font-size: 18px;">${getMedal(i + 1)}</td>
+                                        <td style="font-weight: 600;">${r.nombre} ${r.apellido}</td>
+                                        <td style="color: #666;">${r.club}</td>
+                                        <td style="text-align: center;">
+                                            <span class="categoria-badge">${r.categoria}</span>
+                                        </td>
+                                        <td style="text-align: center; font-weight: 600; color: var(--gold);">${r.primer_lugar}</td>
+                                        <td style="text-align: center; font-weight: 600; color: var(--silver);">${r.segundo_lugar}</td>
+                                        <td style="text-align: center; font-weight: 600; color: var(--bronze);">${r.tercer_lugar}</td>
+                                        <td style="text-align: center;">
+                                            <span class="puntos-badge">${r.puntos_totales}</span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="scoring-legend">
+                        <h4>📊 Sistema de puntuación:</h4>
+                        <div class="scoring-items">
+                            <span>🥇 1° lugar = 10 pts</span>
+                            <span>🥈 2° lugar = 6 pts</span>
+                            <span>🥉 3° lugar = 4 pts</span>
+                            <span>4° lugar = 3 pts</span>
+                            <span>5° lugar = 2 pts</span>
+                            <span>6°+ lugar = 1 pt</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== EVENTOS ====================
+        function attachEventListeners() {
+            if (state.iniciada && state.tiempoInicio) {
+                const timerEl = document.getElementById('timer-display');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.timer);
+                }
+            }
+        }
+
+        function navigateTo(page) {
+            state.currentPage = page;
+            render();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            state.user = 'Administrador';
+            state.currentPage = 'registro';
+            render();
+        }
+
+        function handleRegistro(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('reg-nombre').value;
+            const apellido = document.getElementById('reg-apellido').value;
+            const categoria = document.getElementById('reg-categoria').value;
+            const club = document.getElementById('reg-club').value;
+            
+            DATOS.deportistas.push({
+                id: DATOS.deportistas.length + 1,
+                nombre,
+                apellido,
+                categoria,
+                club
+            });
+            
+            render();
+        }
+
+        function selectPrueba(id) {
+            state.pruebaSeleccionada = DATOS.pruebas.find(p => p.id === id);
+            render();
+        }
+
+        function selectCategoria(id) {
+            state.categoriaSeleccionada = DATOS.categorias.find(c => c.id === id);
+            render();
+        }
+
+        function iniciarCompetencia() {
+            if (!state.pruebaSeleccionada || !state.categoriaSeleccionada) return;
+            
+            const deportistasCategoria = DATOS.deportistas.filter(
+                d => d.categoria === state.categoriaSeleccionada.nombre
+            );
+            
+            state.carreraActual = {
+                id: Date.now(),
+                prueba: state.pruebaSeleccionada,
+                categoria: state.categoriaSeleccionada.nombre,
+                deportistasDisponibles: deportistasCategoria,
+                participaciones: [],
+                resultados: []
+            };
+            
+            state.timer = 0;
+            state.iniciada = false;
+            state.tiempoInicio = null;
+            state.currentPage = 'dashboard';
+            state.autoMode = true;
+            
+            render();
+            
+            // Iniciar proceso automático (primer carril a los 4 segundos)
+            startAutoProcess();
+        }
+
+        function asignarDeportista(depId, carril) {
+            if (!carril) return;
+            carril = parseInt(carril);
+            
+            const dep = state.carreraActual.deportistasDisponibles.find(d => d.id === depId);
+            if (!dep) return;
+            
+            state.carreraActual.participaciones.push({
+                carril,
+                deportista: dep,
+                tiempo: null
+            });
+            
+            state.mensaje = { type: 'success', text: `✅ ${dep.nombre} → Carril ${carril}` };
+            render();
+        }
+
+        function clearMensaje() {
+            state.mensaje = null;
+            render();
+        }
+
+        function iniciarCarrera() {
+            state.tiempoInicio = Date.now();
+            state.iniciada = true;
+            state.mensaje = { type: 'success', text: '🟢 ¡CARRERA INICIADA!' };
+            
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                state.timer = Date.now() - state.tiempoInicio;
+                const timerEl = document.getElementById('timer-display');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.timer);
+                }
+            }, 10);
+            
+            render();
+        }
+
+        function registrarLlegada(carril) {
+            const p = state.carreraActual.participaciones.find(x => x.carril === carril);
+            if (!p || p.tiempo !== null) return;
+            
+            const tiempo = Date.now() - state.tiempoInicio;
+            p.tiempo = tiempo;
+            
+            state.carreraActual.resultados.push({
+                carril,
+                deportista: p.deportista,
+                tiempo,
+                posicion: state.carreraActual.resultados.length + 1
+            });
+            
+            state.mensaje = { type: 'success', text: `🏁 ${p.deportista.nombre}: ${formatTime(tiempo)}` };
+            
+            render();
+            checkAllFinished();
+        }
+
+        function checkAllFinished() {
+            const allFinished = state.carreraActual.participaciones.every(p => p.tiempo !== null);
+            if (allFinished && state.carreraActual.participaciones.length > 0) {
+                // Finalizar carrera inmediatamente cuando el último llega
+                if (state.autoMode) {
+                    finalizarCarrera();
+                }
+            }
+        }
+
+        function finalizarCarrera() {
+            clearInterval(state.timerInterval);
+            
+            state.carreraActual.resultados.sort((a, b) => a.tiempo - b.tiempo);
+            state.carreraActual.resultados.forEach((r, i) => r.posicion = i + 1);
+            
+            DATOS.historialResultados.unshift({
+                id: state.carreraActual.id,
+                prueba: state.carreraActual.prueba.nombre,
+                categoria: state.carreraActual.categoria,
+                fecha: new Date().toLocaleDateString(),
+                resultados: state.carreraActual.resultados
+            });
+            
+            showResultsModal();
+        }
+
+        function showResultsModal() {
+            const modal = document.getElementById('results-modal');
+            const subtitle = document.getElementById('modal-subtitle');
+            const podium = document.getElementById('modal-podium');
+            const tbody = document.getElementById('modal-results-body');
+            
+            subtitle.textContent = `${state.carreraActual.prueba.nombre} - ${state.carreraActual.categoria}`;
+            
+            const top3 = state.carreraActual.resultados.slice(0, 3);
+            podium.innerHTML = top3.map((r, i) => {
+                const placeClass = i === 0 ? 'first' : i === 1 ? 'second' : 'third';
+                return `
+                    <div class="modal-podium-place ${placeClass}">
+                        <div class="modal-podium-medal">${getMedal(i + 1)}</div>
+                        <div class="modal-podium-avatar">${getInitials(r.deportista.nombre, r.deportista.apellido)}</div>
+                        <div class="modal-podium-name">${r.deportista.nombre} ${r.deportista.apellido}</div>
+                        <div class="modal-podium-time">${formatTime(r.tiempo)}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            tbody.innerHTML = state.carreraActual.resultados.map((r, i) => `
+                <tr>
+                    <td>${getMedal(i + 1)}</td>
+                    <td>${r.deportista.nombre} ${r.deportista.apellido}</td>
+                    <td>${r.deportista.club}</td>
+                    <td>${r.carril}</td>
+                    <td class="time-col">${formatTime(r.tiempo)}</td>
+                </tr>
+            `).join('');
+            
+            modal.classList.add('visible');
+        }
+
+        function closeModalAndContinue() {
+            document.getElementById('results-modal').classList.remove('visible');
+            state.resultadoSeleccionado = DATOS.historialResultados[0];
+            state.carreraActual = null;
+            state.autoMode = false;
+            state.currentPage = 'resultados';
+            render();
+        }
+
+        function selectResultado(id) {
+            state.resultadoSeleccionado = DATOS.historialResultados.find(r => r.id === id);
+            render();
+        }
+
+        // ==================== PROCESO AUTOMÁTICO ====================
+        function startAutoProcess() {
+            if (!state.autoMode || !state.carreraActual) return;
+            // Primer carril se asigna a los 4 segundos
+            setTimeout(scheduleNextAssignment, CONFIG.firstAssignDelay);
+        }
+
+        function scheduleNextAssignment() {
+            if (!state.autoMode || !state.carreraActual) return;
+            
+            const sinAsignar = state.carreraActual.deportistasDisponibles.filter(
+                d => !state.carreraActual.participaciones.some(p => p.deportista.id === d.id)
+            );
+            
+            if (sinAsignar.length === 0) {
+                // Todos asignados, iniciar carrera 6 segundos después
+                setTimeout(() => {
+                    if (state.autoMode) {
+                        iniciarCarrera();
+                        scheduleFinishes();
+                    }
+                }, CONFIG.raceStartDelay);
+                return;
+            }
+            
+            const dep = sinAsignar[0];
+            const carrilOrder = [4, 5, 3, 6, 2, 7, 1, 8];
+            const carrilLibre = carrilOrder.find(c => 
+                !state.carreraActual.participaciones.some(p => p.carril === c)
+            );
+            
+            if (carrilLibre) {
+                const el = document.getElementById(`asignar-${dep.id}`);
+                if (el) el.classList.add('assigning');
+                
+                setTimeout(() => {
+                    asignarDeportista(dep.id, carrilLibre);
+                    // Siguiente asignación en 4 segundos
+                    setTimeout(scheduleNextAssignment, CONFIG.assignInterval);
+                }, 500);
+            }
+        }
+
+        function scheduleFinishes() {
+            if (!state.autoMode || !state.carreraActual) return;
+            
+            // Obtener participantes en orden (sin aleatorizar para que sea predecible)
+            const participantes = [...state.carreraActual.participaciones];
+            
+            participantes.forEach((p, index) => {
+                // Agregar milésimas aleatorias (entre 120 y 870 ms) para tiempos realistas
+                const milisAleatorias = Math.floor(Math.random() * 750) + 120;
+                const tiempoLlegada = CONFIG.firstFinishTime + (index * CONFIG.finishInterval) + milisAleatorias;
+                
+                setTimeout(() => {
+                    if (state.autoMode && state.iniciada && p.tiempo === null) {
+                        registrarLlegada(p.carril);
+                    }
+                }, tiempoLlegada);
+            });
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+        render();
+    </script>
+</body>
+</html>
